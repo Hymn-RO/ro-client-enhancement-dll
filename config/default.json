@@ -1,0 +1,57 @@
+{
+  "version": "1.0.0",
+  "api": {
+    "base_url": "https://api.ro-enhancement.com/v1",
+    "timeout": 30000,
+    "retry_attempts": 3
+  },
+  "security": {
+    "token_refresh_threshold": 300,
+    "integrity_check_interval": 60000,
+    "anti_cheat_enabled": true
+  },
+  "graphics": {
+    "default_resolution": {
+      "width": 1920,
+      "height": 1080,
+      "fullscreen": false
+    },
+    "quality_presets": {
+      "low": {
+        "texture_quality": "low",
+        "effects_quality": "low",
+        "shadow_quality": "off"
+      },
+      "medium": {
+        "texture_quality": "medium",
+        "effects_quality": "medium",
+        "shadow_quality": "low"
+      },
+      "high": {
+        "texture_quality": "high",
+        "effects_quality": "high",
+        "shadow_quality": "medium"
+      },
+      "ultra": {
+        "texture_quality": "ultra",
+        "effects_quality": "ultra",
+        "shadow_quality": "high"
+      }
+    }
+  },
+  "upscaling": {
+    "default_preset": "2x",
+    "cache_results": true,
+    "cache_duration": 86400
+  },
+  "discord": {
+    "application_id": "YOUR_DISCORD_APP_ID",
+    "large_image": "ro_logo",
+    "update_interval": 15000
+  },
+  "patches": {
+    "auto_check": true,
+    "check_interval": 3600000,
+    "backup_count": 3
+  }
+}

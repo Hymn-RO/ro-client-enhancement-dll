@@ -1,0 +1,13 @@
+{
+  "name": "ro-client-enhancement",
+  "version": "1.0.0",
+  "description": "Ragnarok Online Client Enhancement DLL",
+  "dependencies": [
+    "curl[ssl]",
+    "nlohmann-json",
+    "libsodium",
+    "gtest",
+    "discord-game-sdk"
+  ],
+  "builtin-baseline": "2024-08-01"
+}

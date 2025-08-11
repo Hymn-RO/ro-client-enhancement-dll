@@ -1,0 +1,215 @@
+openapi: 3.0.0
+info:
+  title: RO Client Enhancement API
+  description: REST API for Ragnarok Online Client Enhancement system
+  version: 1.0.0
+  contact:
+    name: Hymn-RO
+    url: https://github.com/Hymn-RO/ro-client-enhancement-dll
+
+servers:
+  - url: https://api.ro-enhancement.com/v1
+    description: Production server
+  - url: https://api-staging.ro-enhancement.com/v1
+    description: Staging server
+
+security:
+  - BearerAuth: []
+
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate and get session token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+                launcher_id:
+                  type: string
+              required:
+                - username
+                - password
+                - launcher_id
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  expires_in:
+                    type: integer
+                  refresh_token:
+                    type: string
+
+  /patches/manifest:
+    get:
+      summary: Get patch manifest
+      responses:
+        '200':
+          description: Current patch manifest
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  current_version:
+                    type: string
+                  patches:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        version:
+                          type: string
+                        size:
+                          type: integer
+                        checksum:
+                          type: string
+                        signature:
+                          type: string
+                        download_url:
+                          type: string
+
+  /patches/delta/{patch_id}:
+    get:
+      summary: Download delta patch
+      parameters:
+        - name: patch_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Patch file
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+
+  /upscale:
+    post:
+      summary: Request image upscaling
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                preset:
+                  type: string
+                  enum: [2x, 4x, 8x, auto]
+              required:
+                - image
+                - preset
+      responses:
+        '202':
+          description: Upscaling request accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id:
+                    type: string
+                  estimated_completion:
+                    type: string
+                    format: date-time
+
+  /upscale/result/{job_id}:
+    get:
+      summary: Get upscaling result
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Upscaling completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [pending, processing, completed, failed]
+                  result_url:
+                    type: string
+                  error_message:
+                    type: string
+
+  /anticheat/heartbeat:
+    post:
+      summary: Send anti-cheat heartbeat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                client_id:
+                  type: string
+                integrity_hash:
+                  type: string
+                process_list:
+                  type: array
+                  items:
+                    type: string
+                memory_signature:
+                  type: string
+              required:
+                - client_id
+                - integrity_hash
+      responses:
+        '200':
+          description: Heartbeat accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  next_heartbeat:
+                    type: integer
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
